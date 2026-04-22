@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>徐雅慧 · 成长时光馆</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            transition: all 0.3s ease;
+        }
+
+        /* 动态渐变背景 核心特效 */
+        body {
+            font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+            background: linear-gradient(135deg, #fdf2f8, #f0f9ff, #f5f7ff, #fde2f3);
+            background-size: 400% 400%;
+            animation: bgGradient 15s ease infinite;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            overflow-x: hidden;
+            opacity: 0;
+            animation: pageFadeIn 1s forwards;
+            cursor: pointer;
+            position: relative;
+        }
+
+        /* 鼠标跟随光点 */
+        .mouse-follow {
+            position: fixed;
+            width: 12px;
+            height: 12px;
+            background: rgba(217, 119, 150, 0.6);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 999;
+            transition: transform 0.1s ease;
+        }
+
+        /* 爱心飘落样式 */
+        .heart {
+            position: fixed;
+            pointer-events: none;
+            color: #d97796;
+            font-size: 16px;
+            animation: heartFall 2s linear forwards;
+            z-index: 99;
+        }
+
+        @keyframes heartFall {
+            0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+        }
+
+        /* 背景渐变动画 */
+        @keyframes bgGradient {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* 页面加载淡入 */
+        @keyframes pageFadeIn {
+            0% { opacity: 0; transform: scale(0.95); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+
+        /* 开心烟花按钮 */
+        .fireworks-btn {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: #d97796;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 50px;
+            font-size: 16px;
+            font-weight: bold;
+            box-shadow: 0 8px 20px rgba(217, 119, 150, 0.3);
+            cursor: pointer;
+            z-index: 100;
+        }
+        .fireworks-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 25px rgba(217, 119, 150, 0.4);
+            background: #c05680;
+        }
+
+        /* 天天开心文字特效 */
+        .happy-text {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0);
+            font-size: 42px;
+            font-weight: bold;
+            color: #d97796;
+            text-shadow: 0 0 20px rgba(217, 119, 150, 0.5);
+            z-index: 9999;
+            animation: happyShow 2s ease forwards;
+            /* 新增：让文字换行生效 */
+            white-space: pre-line;
+            text-align: center;
+        }
+        @keyframes happyShow {
+            0% { transform: translate(-50%, -50%) scale(0); opacity: 0; }
+            50% { transform: translate(-50%, -50%) scale(1.2); opacity: 1; }
+            100% { transform: translate(-50%, -50%) scale(1); opacity: 0; }
+        }
+
+        /* 主容器 磨砂玻璃+悬停上浮特效 */
+        .card {
+            width: 100%;
+            max-width: 900px;
+            aspect-ratio: 16/9;
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(20px);
+            border-radius: 24px;
+            padding: 50px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.08);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            z-index: 10;
+        }
+
+        .card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 30px 80px rgba(217, 119, 150, 0.12);
+        }
+
+        /* 头部标题 */
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .main-title {
+            font-size: 32px;
+            color: #d97796;
+            font-weight: 600;
+            letter-spacing: 2px;
+        }
+
+        .sub-title {
+            font-size: 14px;
+            color: #888;
+            margin-top: 8px;
+        }
+
+        /* 年份展示区 缩放动画 */
+        .year-display {
+            text-align: center;
+            margin: 10px 0;
+        }
+
+        .year-text {
+            font-size: 48px;
+            font-weight: 700;
+            color: #c05680;
+            opacity: 0.9;
+        }
+
+        .year-scale {
+            animation: yearScale 0.6s ease;
+        }
+
+        @keyframes yearScale {
+            0% { transform: scale(0.8); opacity: 0.5; }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .age-text {
+            font-size: 18px;
+            color: #999;
+            margin-top: 5px;
+        }
+
+        /* 蛋糕升级动画 弹跳+旋转 */
+        .cake {
+            font-size: 24px;
+            margin-top: 8px;
+            animation: cakeRotate 1s infinite alternate;
+            cursor: pointer;
+        }
+
+        @keyframes cakeRotate {
+            0% { transform: scale(1) rotate(0deg); }
+            100% { transform: scale(1.15) rotate(5deg); }
+        }
+
+        /* 蛋糕点击彩蛋 */
+        .cake-toast {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0);
+            background: rgba(217, 119, 150, 0.95);
+            color: white;
+            padding: 15px 30px;
+            border-radius: 50px;
+            font-size: 18px;
+            z-index: 9999;
+            animation: toastShow 2s ease forwards;
+        }
+
+        @keyframes toastShow {
+            0% { transform: translate(-50%, -50%) scale(0); opacity: 0; }
+            50% { transform: translate(-50%, -50%) scale(1.1); opacity: 1; }
+            100% { transform: translate(-50%, -50%) scale(1); opacity: 0; }
+        }
+
+        /* 文案展示区 淡入动画 */
+        .content-box {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            text-align: center;
+            font-size: 18px;
+            line-height: 1.8;
+            color: #444;
+            min-height: 100px;
+            flex-direction: column;
+            gap: 10px;
+            opacity: 0;
+        }
+
+        .text-fade {
+            animation: textFade 0.8s ease forwards;
+        }
+
+        @keyframes textFade {
+            0% { opacity: 0; transform: translateY(10px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+
+        /* 年份滑块控制器 */
+        .slider-container {
+            width: 100%;
+            margin-top: 30px;
+        }
+
+        #yearSlider {
+            width: 100%;
+            height: 8px;
+            border-radius: 10px;
+            background: #fbcfe8;
+            outline: none;
+            -webkit-appearance: none;
+        }
+
+        #yearSlider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: #d97796;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(217, 119, 150, 0.3);
+        }
+
+        #yearSlider::-webkit-slider-thumb:hover {
+            transform: scale(1.2);
+        }
+
+        /* 底部寄语 浮动动画 */
+        .footer {
+            text-align: center;
+            font-size: 15px;
+            color: #666;
+            margin-top: 15px;
+            line-height: 1.6;
+            animation: footerFloat 3s ease-in-out infinite;
+        }
+
+        @keyframes footerFloat {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-3px); }
+        }
+
+        /* 手机适配 */
+        @media (max-width: 768px) {
+            .card {
+                padding: 30px 25px;
+            }
+            .main-title {
+                font-size: 24px;
+            }
+            .year-text {
+                font-size: 36px;
+            }
+            .content-box {
+                font-size: 16px;
+            }
+            .mouse-follow {
+                display: none;
+            }
+            .fireworks-btn {
+                bottom: 20px;
+                right: 20px;
+                padding: 10px 18px;
+                font-size: 14px;
+            }
+            /* 手机端调整文字大小 */
+            .happy-text {
+                font-size: 32px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- 开心烟花按钮 -->
+    <button class="fireworks-btn" onclick="triggerFireworks()">✨ 释放开心烟花</button>
+    <div class="mouse-follow"></div>
+
+    <div class="card">
+        <div class="header">
+            <div class="main-title">徐雅慧 · 成长时光馆</div>
+            <div class="sub-title">2007.05.07 - 2026.05.07｜19岁生日快乐</div>
+        </div>
+
+        <div class="year-display">
+            <div class="year-text" id="year">2007</div>
+            <div class="age-text" id="age">0岁 | 初来人间</div>
+        </div>
+
+        <div class="content-box" id="content">
+            5 月 7 日，世界多了一个可爱的你，欢迎来到地球副本。
+        </div>
+
+        <div class="slider-container">
+            <input type="range" id="yearSlider" min="2007" max="2026" value="2007">
+        </div>
+
+        <div class="footer">
+            从蹒跚学步到亭亭玉立，我很庆幸能参与你的时光<br>往后岁岁年年，我会一直陪着你
+        </div>
+    </div>
+
+    <script>
+        // 鼠标跟随光点
+        const mouseFollow = document.querySelector('.mouse-follow');
+        document.addEventListener('mousemove', (e) => {
+            mouseFollow.style.left = e.clientX - 6 + 'px';
+            mouseFollow.style.top = e.clientY - 6 + 'px';
+        });
+
+        // 点击飘落爱心
+        function createHeart() {
+            const heart = document.createElement('div');
+            heart.innerHTML = '❤️';
+            heart.className = 'heart';
+            heart.style.left = Math.random() * window.innerWidth + 'px';
+            document.body.appendChild(heart);
+            setTimeout(() => heart.remove(), 2000);
+        }
+        document.addEventListener('click', createHeart);
+        document.addEventListener('dblclick', () => {
+            for(let i=0; i<15; i++) setTimeout(createHeart, i*100);
+        });
+
+        // ========== 开心烟花特效 ==========
+        function triggerFireworks() {
+            // 全屏爱心烟花
+            for(let i=0; i<30; i++) {
+                setTimeout(createHeart, i*50);
+            }
+            // 天天开心文字特效 - 核心修改处
+            const text = document.createElement('div');
+            text.className = 'happy-text';
+            // 用换行符\n实现两行显示，第一行显示名字，第二行显示祝福语
+            text.textContent = '徐雅慧\n天天开心✨';
+            document.body.appendChild(text);
+            setTimeout(() => text.remove(), 2000);
+        }
+
+        // 成长数据
+        const growthData = [
+            { year: 2007, age: "0岁", text: "5 月 7 日，世界多了一个可爱的你，欢迎来到地球副本。" },
+            { year: 2008, age: "1岁", text: "跌跌撞撞学会走路，咿咿呀呀说着简单的词语，悄悄开启属于你的人生旅程。" },
+            { year: 2009, age: "2岁", text: "已经会说更多话，拿着小勺子认真吃饭，小小的身影满是认真。" },
+            { year: 2010, age: "3岁", text: "能说出完整短句，跑跳间满是活力，慢慢适应集体生活，为幼儿园做好了准备。" },
+            { year: 2011, age: "4岁", text: "踏入南官庄幼儿园，正式成为一名小小学生。" },
+            { year: 2012, age: "5岁", text: "幼儿园中班，在欢声笑语里慢慢长大。" },
+            { year: 2013, age: "6岁", text: "幼儿园大班毕业，同年进入南官庄完小，成为一年级的小朋友，知道上学不好了吧！" },
+            { year: 2014, age: "7岁", text: "二年级，知道周末有多好了吧！" },
+            { year: 2015, age: "8岁", text: "三年级开始学英语了，你那时候以为英语很简单吧！以后就不这么认为了。" },
+            { year: 2016, age: "9岁", text: "四年级，平淡地度过吧！哈哈哈" },
+            { year: 2017, age: "10岁", text: "五年级，转学到南寿城小学，开启新的校园生活。" },
+            { year: 2018, age: "11岁", text: "六年级毕业，童年的小学时光圆满落幕，恭喜你要到初中了。" },
+            { year: 2019, age: "12岁", text: "升入翼城县第六中学读初一，留着清爽短发，青涩又耀眼。" },
+            { year: 2020, age: "13岁", text: "初二，继续在校园里踏实前行。" },
+            { year: 2021, age: "14岁", text: "初三，经历人生第一次重要的中考。只差 0.5 分与翼城中学擦肩而过，最终考入翼城三中，命运悄悄为你铺好了另一段路，让你遇到了我们。" },
+            { year: 2022, age: "15岁", text: "高一，你在翼城三中 379 班。三次迟到罚蹲起都被我看见了吧，哈哈哈！被春云罚的那五十块钱马上就要回到你手里了，文理分科后，你来到 386 班，也恰好来到我身边。" },
+            { year: 2023, age: "16岁", text: "高二分班进入 380 班，又遇见斌芬了，你又担任化学课代表。" },
+            { year: 2024, age: "17岁", text: "高三，因为感冒你没参加成人礼，我会给你一完整的照片。奔赴高考考场，在翼城中学为青春奋力一搏。盛夏之后，你踏入晋中理工学院，奔赴更广阔的天地。" },
+            { year: 2025, age: "18岁", text: "大一，你在大学继续闪闪发光。" },
+            { year: 2026, age: "19岁", text: "我们一起去方特，留下满是欢笑的回忆。5 月 7 日，又迎来了你的生日，欢迎来到十九岁。" }
+        ];
+
+        // 获取元素
+        const slider = document.getElementById('yearSlider');
+        const yearEl = document.getElementById('year');
+        const ageEl = document.getElementById('age');
+        const contentEl = document.getElementById('content');
+
+        // 蛋糕点击彩蛋
+        function showCakeToast() {
+            const toast = document.createElement('div');
+            toast.className = 'cake-toast';
+            toast.textContent = '徐雅慧，19岁生日快乐！永远幸福✨';
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 2000);
+        }
+
+        // 切换年份 + 触发特效
+        function updateGrowth(year) {
+            const data = growthData.find(item => item.year == year);
+            
+            yearEl.classList.remove('year-scale');
+            void yearEl.offsetWidth;
+            yearEl.classList.add('year-scale');
+            yearEl.textContent = data.year;
+            
+            ageEl.textContent = `${data.age} | 成长时刻`;
+            
+            contentEl.classList.remove('text-fade');
+            void contentEl.offsetWidth;
+            
+            if(data.year === 2026) {
+                contentEl.innerHTML = `
+                    ${data.text}
+                    <div class="cake" onclick="showCakeToast()">🎂 生日快乐！</div>
+                `;
+            } else {
+                contentEl.textContent = data.text;
+            }
+            
+            contentEl.classList.add('text-fade');
+        }
+
+        // 初始化
+        updateGrowth(2007);
+        contentEl.classList.add('text-fade');
+
+        // 滑块监听
+        slider.addEventListener('input', (e) => {
+            updateGrowth(e.target.value);
+        });
+    </script>
+</body>
+</html>
